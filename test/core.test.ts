@@ -8,6 +8,8 @@ it("normalizes and allows read-only show commands, including include filters", (
 	assert.equal(validateQuery("show version | include Version"), "show version | include Version");
 	assert.equal(validateQuery("show interfaces Gi1"), "show interfaces Gi1");
 	assert.equal(validateQuery("SHOW CLOCK"), "SHOW CLOCK");
+	assert.equal(validateQuery("show ip ospf interface brief"), "show ip ospf interface brief");
+	assert.equal(validateQuery("show ip protocols"), "show ip protocols");
 });
 
 it("refuses state-changing, unknown and malformed commands", () => {

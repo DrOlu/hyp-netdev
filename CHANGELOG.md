@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1] - 2026-12-26
+
+- Allowlist: add read-only OSPF/IP routing protocol queries (show ip ospf, show ip ospf interface [brief], show ip protocols).
+
 ## [0.1.0] - 2026-12-26
 
 - First release: **hyp.netdev** Network device card for SSH-CLI devices through a Pi Roam jump machine.

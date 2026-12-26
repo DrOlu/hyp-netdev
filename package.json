@@ -1,6 +1,6 @@
 {
 	"name": "hyp-netdev",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "A Pi Roam card for a network device reached through a jump machine — inspect a Cisco IOS-XE device and run read-only show queries through an SSH wrapper, with every action in the shared audit trail.",
 	"keywords": [
 		"pi-roam",
