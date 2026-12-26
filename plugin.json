@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "hyp.netdev",
+	"version": "0.1.0",
+	"title": "Network device",
+	"description": "A Pi Roam card for a network device reached through a jump machine — inspect a Cisco IOS-XE device and run read-only show queries through an SSH wrapper, with every action in the shared audit trail."
+}
