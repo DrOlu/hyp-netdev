@@ -1,3 +1,12 @@
+## [0.1.2] - 2026-12-27
+
+- **False-negative/state fixes**: refused/invalid queries are audited as failed attempts; wrapper timeouts are surfaced
+  as errors instead of partial `ok:true` inspect/query output; inspect runs plain `show version` (valid under its own
+  allowlist); duplicate allowlist entry removed; machine timeout raised to 90s; durations are rounded finite numbers.
+  The view distinguishes no-read/loading/empty/error, uses ErrorLine for inspect/query failures with single error display,
+  adds accessible labels and Enter-to-query.
+- Tests: refused query audit line and updated page/server suites.
+
 # Changelog
 
 ## [0.1.1] - 2026-12-26

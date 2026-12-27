@@ -162,13 +162,17 @@ def run_session(cfg, commands):
             os.write(fd, (command + "\n").encode())
             end = time.time() + timeout
             rx = re.compile(re.escape(prompt) + r"\s*$")
+            seen_prompt = False
             while time.time() < end:
                 s = buf.decode("utf-8", "replace")
                 # Ignore the echoed command line; require prompt after it.
                 if rx.search(s) and len(s) > len(command) + len(prompt):
+                    seen_prompt = True
                     break
                 if not drain(0.2):
                     break
+            if not seen_prompt:
+                raise RuntimeError("command timed out or SSH session closed: " + command[:80])
             s = buf.decode("utf-8", "replace")
             s = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", s)
             lines = s.replace("\r", "").split("\n")
@@ -220,7 +224,7 @@ def parse_interfaces(text):
 
 def inspect(cfg):
     started = time.time()
-    outs = run_session(cfg, ["show version | include Version|uptime", "show ip interface brief"])
+    outs = run_session(cfg, ["show version", "show ip interface brief"])
     ver = outs[0]
     version = None
     hostname = None

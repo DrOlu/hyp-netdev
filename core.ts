@@ -33,7 +33,6 @@ export const ALLOWED_BASE: readonly string[] = [
 	"show standby",
 	"show hsrp",
 	"show ip bgp summary",
-	"show ip ospf neighbor",
 	"show processes cpu",
 	"show memory statistics",
 	"show users",

@@ -119,7 +119,7 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 	const [queryError, setQueryError] = useState<string | null>(null);
 
 	const loadInspect = async () => {
-		if (read === undefined) return;
+		if (read === undefined || inspecting) return;
 		setInspecting(true);
 		const r = await action.overlap((ctx) => read.inspect({}, ctx));
 		setInspecting(false);
@@ -138,7 +138,7 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 
 	const onQuery = async () => {
 		const c = query.trim();
-		if (c === "" || operate === undefined) return;
+		if (c === "" || operate === undefined || action.pending) return;
 		setResult(null);
 		setQueryError(null);
 		const r = await action.run((ctx) => operate.query({ command: c }, ctx));
@@ -159,6 +159,8 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 			<Text data-netdev-wrapper>{t("wrapper") + ": " + wrapper}</Text>
 			{inspecting ? (
 				<Text data-netdev-status>{t("inspecting")}</Text>
+			) : read === undefined ? (
+				<Text data-netdev-status>{t("noRead")}</Text>
 			) : inspect !== null ? (
 				<Stack gap="small">
 					<Text data-netdev-status>
@@ -179,22 +181,31 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 					<pre data-netdev-interfaces>{interfaceLines}</pre>
 				</Stack>
 			) : inspectError !== null ? (
-				<Text data-netdev-status>{inspectError}</Text>
+				<ErrorLine text={inspectError} />
 			) : (
 				<Text data-netdev-status>{t("noInspect")}</Text>
 			)}
-			<Button data-netdev-inspect pending={inspecting} onClick={() => void loadInspect()}>
-				{t("inspect")}
-			</Button>
+			{read !== undefined && (
+				<Button data-netdev-inspect pending={inspecting} onClick={() => void loadInspect()}>
+					{t("inspect")}
+				</Button>
+			)}
 			{operate === undefined ? (
 				<Text data-netdev-no-operate>{t("noOperate")}</Text>
 			) : (
 				<Stack gap="small">
 					<input
 						data-netdev-query
+						aria-label={t("queryPlaceholder")}
 						placeholder={t("queryPlaceholder")}
 						value={query}
 						onChange={(e) => setQuery(e.currentTarget.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+								e.preventDefault();
+								void onQuery();
+							}
+						}}
 					/>
 					<Button
 						data-netdev-query-submit
@@ -206,7 +217,6 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 					</Button>
 				</Stack>
 			)}
-			{queryError !== null && <Text data-netdev-query-error>{t("queryError") + ": " + queryError}</Text>}
 			{result !== null && (
 				<Stack gap="small">
 					<Text data-netdev-query-command>{result.command}</Text>
@@ -215,7 +225,15 @@ function DeviceScreen({ held }: ThingViewProps<typeof NetdevDeviceKind, ["jump",
 					<pre data-netdev-output>{result.output}</pre>
 				</Stack>
 			)}
-			<ErrorLine text={action.error} />
+			<ErrorLine
+				text={
+					queryError !== null
+						? t("queryError") + ": " + queryError
+						: inspectError === null
+							? action.error
+							: undefined
+				}
+			/>
 		</Stack>
 	);
 }

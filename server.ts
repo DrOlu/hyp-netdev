@@ -255,7 +255,7 @@ export default defineFacet((host) => {
 				inspect: async (_args, ctx) => {
 					const started = Date.now();
 					try {
-						const res = await runWrapper(["inspect"], ctx, 45000);
+						const res = await runWrapper(["inspect"], ctx, 90000);
 						const data = parseWrapperResult(res.output, res.exitCode);
 						const rows = Array.isArray(data.interfaces) ? data.interfaces : [];
 						const interfaces = rows.map((row) => {
@@ -278,9 +278,10 @@ export default defineFacet((host) => {
 							uptime: field(data, "uptime"),
 							interfaces,
 							checkedAt: field(data, "checkedAt") || new Date().toISOString(),
-							durationMs: Number.isFinite(Number(data.durationMs))
-								? Number(data.durationMs)
-								: Date.now() - started,
+							durationMs:
+								typeof data.durationMs === "number" && Number.isFinite(data.durationMs)
+									? Math.max(0, Math.round(data.durationMs))
+									: Date.now() - started,
 						};
 						appendAudit("netdev.inspect", subject(), hostAddress() + " -> " + (version || "ok"), actor());
 						return result;
@@ -296,21 +297,33 @@ export default defineFacet((host) => {
 					}
 				},
 				query: async ({ command }, ctx) => {
-					const cmd = validateQuery(command);
+					const started = Date.now();
+					let cmd = "";
 					try {
-						const res = await runWrapper(["show", cmd], ctx, 45000);
+						cmd = validateQuery(command);
+						const res = await runWrapper(["show", cmd], ctx, 90000);
 						const data = parseWrapperResult(res.output, res.exitCode);
 						const result = {
 							ok: true,
 							command: field(data, "command") || cmd,
 							output: field(data, "output").slice(-20000),
-							durationMs: Number.isFinite(Number(data.durationMs)) ? Number(data.durationMs) : 0,
+							durationMs:
+								typeof data.durationMs === "number" && Number.isFinite(data.durationMs)
+									? Math.max(0, Math.round(data.durationMs))
+									: Date.now() - started,
 						};
 						appendAudit("netdev.query", subject(), cmd + " -> exit " + res.exitCode, actor());
 						return result;
 					} catch (e) {
 						const why = e instanceof Error ? e.message : String(e);
-						appendAudit("netdev.query", subject(), cmd + " -> failed: " + redact(auditText(why, 160)), actor());
+						appendAudit(
+							"netdev.query",
+							subject(),
+							(auditText(cmd || String(command ?? ""), 120) || "(empty)") +
+								" -> failed: " +
+								redact(auditText(why, 160)),
+							actor(),
+						);
 						throw e;
 					}
 				},

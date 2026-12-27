@@ -101,6 +101,7 @@ it("inspect runs the wrapper on the jump machine, parses the result and audits i
 	assert.equal(out?.version, "17.18.03a");
 	assert.equal((out?.interfaces as unknown[]).length, 1);
 	assert.equal(calls[0]?.command, "'" + WRAPPER + "' 'inspect'");
+	assert.equal(calls[0]?.timeout, 90000);
 	const e = JSON.parse(readFileSync(auditFile, "utf8").trim()) as Entry;
 	assert.equal(e.action, "netdev.inspect");
 	assert.equal(e.subject, "Cisco C8000V");
@@ -125,9 +126,17 @@ it("query runs an allowlisted show command and refuses other commands before rea
 	assert.match(out?.output ?? "", /GigabitEthernet1/);
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0]?.command, "'" + WRAPPER + "' 'show' 'show ip interface brief'");
-	const e = JSON.parse(readFileSync(auditFile, "utf8").trim()) as Entry;
-	assert.equal(e.action, "netdev.query");
-	assert.match(e.detail, /show ip interface brief -> exit 0/);
+	const lines = readFileSync(auditFile, "utf8")
+		.trim()
+		.split("\n")
+		.map((l) => JSON.parse(l) as Entry);
+	assert.equal(lines.length, 2);
+	assert.equal(lines[0]?.action, "netdev.query");
+	assert.match(lines[0]?.detail ?? "", /show ip interface brief -> exit 0/);
+	const refused = lines[1]!;
+	assert.equal(refused.action, "netdev.query");
+	assert.match(refused.detail, /configure terminal -> failed:/);
+	assert.equal(refused.prev, lines[0]?.hash);
 });
 
 it("an unreachable jump machine fails and is audited", async () => {
